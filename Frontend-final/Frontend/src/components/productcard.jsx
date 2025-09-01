@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 const ProductCard = ({ product }) => {
   const { name, price, rating, image, badge, discount, safetyScore } = product;
@@ -114,9 +115,11 @@ const ProductCard = ({ product }) => {
           <button className="w-full bg-green-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-green-700 focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105 active:scale-95">
             Read Reviews
           </button>
-          <button className="w-full bg-blue-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105 active:scale-95">
-            Report Issue
-          </button>
+          <Link to={`/review?productId=${encodeURIComponent(name)}&productName=${encodeURIComponent(name)}`} className="w-full">
+            <div className="w-full text-center bg-blue-600 text-white py-2 px-4 rounded-lg font-medium hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 transform hover:scale-105 active:scale-95">
+              Write Review
+            </div>
+          </Link>
         </div>
         
         {/* Safety Score Bar */}
