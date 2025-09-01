@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { apiRequest, setAuthToken, setAuthUser } from '../../utils/api';
 
 const ConsumerSignup = () => {
   const [formData, setFormData] = useState({
@@ -18,6 +19,7 @@ const ConsumerSignup = () => {
   const [otp, setOtp] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
+  const navigate = useNavigate();
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -89,20 +91,27 @@ const ConsumerSignup = () => {
     }
   };
 
-  const handleOTPSubmit = (e) => {
+  const handleOTPSubmit = async (e) => {
     e.preventDefault();
     if (!otp.trim()) {
       setErrors({ otp: 'OTP is required' });
       return;
     }
-    
-    setIsLoading(true);
-    // Simulate account creation
-    setTimeout(() => {
+    try {
+      setIsLoading(true);
+      const fullName = `${formData.firstName} ${formData.lastName}`.trim();
+      const resp = await apiRequest('/auth/signup', {
+        method: 'POST',
+        body: { name: fullName, email: formData.email, phone: formData.phone, password: formData.password, role: 'consumer' }
+      });
+      setAuthToken(resp.token);
+      setAuthUser(resp.user);
+      navigate('/');
+    } catch (err) {
+      setErrors(prev => ({ ...prev, otp: err.message }));
+    } finally {
       setIsLoading(false);
-      alert('Account created successfully! Please login.');
-      // Redirect to login page
-    }, 2000);
+    }
   };
 
   const resendOTP = () => {

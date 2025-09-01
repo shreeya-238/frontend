@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { apiRequest, setAuthToken, setAuthUser } from '../../utils/api';
 
 const ConsumerLogin = () => {
   const [formData, setFormData] = useState({
@@ -7,6 +8,7 @@ const ConsumerLogin = () => {
     password: ''
   });
   const [isLoading, setIsLoading] = useState(false);
+  const navigate = useNavigate();
   const [errors, setErrors] = useState({});
 
   const handleInputChange = (e) => {
@@ -35,16 +37,22 @@ const ConsumerLogin = () => {
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (validateForm()) {
+    if (!validateForm()) return;
+    try {
       setIsLoading(true);
-      // Simulate API call for login
-      setTimeout(() => {
-        setIsLoading(false);
-        // Redirect to dashboard or show success message
-        alert('Login successful! Redirecting to dashboard...');
-      }, 2000);
+      const resp = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: { email: formData.email, password: formData.password }
+      });
+      setAuthToken(resp.token);
+      setAuthUser(resp.user);
+      navigate('/');
+    } catch (err) {
+      setErrors(prev => ({ ...prev, password: err.message }));
+    } finally {
+      setIsLoading(false);
     }
   };
 
